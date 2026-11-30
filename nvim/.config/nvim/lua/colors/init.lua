@@ -1,4 +1,6 @@
-local M = {};
+local M = {
+    transparent = true, -- Default state: true = "NONE", false = eclipsBlack
+};
 
 local colors = {
   bg          = "NONE",
@@ -18,6 +20,7 @@ local colors = {
   mintGreen   = "#00E676",
   amber       = "#FFAB40",
   eclipsBlack = "#0A111A",
+  lightBlue   = "#0284C7", 
 }
 
 function M.colorscheme()
@@ -28,6 +31,8 @@ function M.colorscheme()
   vim.o.termguicolors = true
   vim.o.background = "dark";
   vim.g.colors_name = "dark_blue_transparent"
+
+  colors.bg = M.transparent and "NONE" or colors.eclipsBlack
 
   vim.opt.guicursor = "n-v-c:block-Cursor/lCursor,i-ci-ve:ver25-Cursor/lCursor,r-cr:hor20-Cursor/lCursor"
 
@@ -49,7 +54,7 @@ function M.colorscheme()
   set(0,"Float",{fg = colors.primary})
   set(0,"Statement",{fg = colors.primary})
   set(0,"Label",{fg =colors.bluePurple})
-  set(0,"Operator",{fg = colors.seafoamTeal})
+  set(0,"Operator",{fg = colors.lightBlue})
   set(0,"Exception",{fg = colors.amber})
   set(0,"PreProc",{fg = colors.vegusGold})
   set(0,"Include",{fg = colors.vegusGold})
@@ -181,7 +186,21 @@ function M.colorscheme()
   set(0, "GitSignsDelete",     { fg = colors.amber })
 
 
+  -- Alpha.nvim (Dashboard)
+  set(0, "AlphaHeader",       { fg = colors.primary, bold = true })
+  set(0, "AlphaHeaderLabel",  { fg = colors.vegusGold })
+  set(0, "AlphaButtons",      { fg = colors.lightGray })
+  set(0, "AlphaShortcut",     { fg = colors.vegusGold, bold = true })
+
 end
+
+function M.toggle_bg()
+  M.transparent = not M.transparent
+  M.colorscheme()
+end
+
+-- Creates a :ToggleBg command so you can toggle from command mode
+vim.api.nvim_create_user_command("ToggleBg", M.toggle_bg, {})
 
 return M
 
