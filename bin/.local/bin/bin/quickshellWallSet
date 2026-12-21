@@ -1,0 +1,7 @@
+#!/bin/bash
+
+WALL_DIR="$HOME/wallpaper"
+
+cd "$WALL_DIR" || exit
+
+ls *.png 2>/dev/null | paste -sd ',' | tr -d '\n'

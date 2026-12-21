@@ -1,0 +1,3 @@
+#!/bin/bash
+
+kitty --detach bash -c "cd  $1 && nvim ."

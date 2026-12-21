@@ -1,0 +1,11 @@
+#!/bin/bash
+
+read -p "Please give a name to this Project: " Name
+
+if [ -z "$Name" ]; then
+    exit
+else
+    echo -e "$Name" >>  ~/.config/quickshell/MenuStation/Data/code.txt
+    echo -e "$(pwd)" >> ~/.config/quickshell/MenuStation/Data/codeLocation.txt
+fi
+

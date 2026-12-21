@@ -18,5 +18,5 @@ Scope {
   CodeMenu{}
   AppMenu{}
   SubMaps{}
-  Grid{}
+  //Grid{}
 } 

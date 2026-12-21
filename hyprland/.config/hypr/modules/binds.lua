@@ -145,40 +145,8 @@ end)
 ----------------
 ---AppLauncher--
 ----------------
-hl.bind("SUPER + SHIFT + D", function()
-	hl.exec_cmd("qs ipc call apps startApps")
+hl.bind("SUPER + D", function()
 	hl.exec_cmd("qs ipc call apps toggle")
-	hl.dispatch(hl.dsp.submap("AppLauncherSubMap"))
-end)
-
-hl.define_submap("AppLauncherSubMap", function()
-	--AppLauncher--
-	hl.bind("SUPER + return", function()
-		hl.exec_cmd("qs ipc call apps select")
-		hl.exec_cmd("qs ipc call apps toggle")
-		hl.dispatch(hl.dsp.submap("reset"))
-	end)
-
-	hl.bind("SUPER + up", function()
-		hl.exec_cmd("qs ipc call apps up")
-	end)
-
-	hl.bind("SUPER + down", function()
-		hl.exec_cmd("qs ipc call apps down")
-	end)
-
-	hl.bind("SUPER + left", function()
-		hl.exec_cmd("qs ipc call apps left")
-	end)
-
-	hl.bind("SUPER + right", function()
-		hl.exec_cmd("qs ipc call apps right")
-	end)
-
-	hl.bind("SUPER + SHIFT + D", function()
-		hl.exec_cmd("qs ipc call apps toggle")
-		hl.dispatch(hl.dsp.submap("reset"))
-	end)
 end)
 
 ----------------

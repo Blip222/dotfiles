@@ -1,0 +1,21 @@
+#!/bin/bash
+
+TargetDir=$(pwd)
+
+LocationFile="$HOME/.config/quickshell/MenuStation/Data/codeLocation.txt"
+CodeFile="$HOME/.config/quickshell/MenuStation/Data/code.txt"
+
+LineNum=$(grep -nxF "$TargetDir" "$LocationFile" | cut -d: -f1)
+
+if [ -z "$LineNum" ]; then
+    echo "Error: Current directory is not registered in the project configuration."
+    exit 1
+fi
+
+ProjName=$(sed -n "${LineNum}p" "$CodeFile")
+
+sed -i "${LineNum}d" "$LocationFile"
+sed -i "${LineNum}d" "$CodeFile"
+
+echo "removed project '$ProjName'"
+

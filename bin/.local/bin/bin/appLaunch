@@ -1,0 +1,1 @@
+find /usr/share/applications -maxdepth 1 -type f -name "$1.desktop" | xargs grep -L "Hidden=true" | xargs grep -L "NoDisplay=true" | xargs grep -l "Exec=" | xargs grep -l "Type=Application" | xargs grep -l "Icon" | xargs grep -L "Name=Rofi" | xargs cat | grep "Exec=" |cut -d= -f2- |sed 's/ .*//'| awk -F '/' '{print $NF}' | sort -u

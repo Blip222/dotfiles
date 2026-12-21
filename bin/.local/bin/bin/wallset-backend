@@ -1,0 +1,14 @@
+#!/bin/bash
+
+if [ "$#" -ne 1 ]; then
+    echo"usage: $0 <path_to_image>"
+    exit 1
+fi
+
+IMAGE="$1"
+
+notify-send "Changing Theme"
+
+#mpvpaper -o "--vf-add=fps=30 --loop-file=inf" eDP-1 "$IMAGE"
+
+awww img "$IMAGE" --transition-type="center" --transition-step=1 --transition-fps="60"

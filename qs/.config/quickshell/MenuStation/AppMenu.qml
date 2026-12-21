@@ -1,151 +1,135 @@
 import Quickshell
 import Quickshell.Io
 import QtQuick
-import QtQuick.Layouts
+import Quickshell.Wayland
+import Quickshell.Widgets
 import QtQuick.Controls
-
 import "../config.js" as Config
 
-Scope {
-    id: root
-    
-    property bool visibility: false
-    property int selected: 0
-    property var list: []
-    property string selectName:""
-    property string exe:""
+PanelWindow {
+    id: launcher
+    visible: false
+    implicitWidth: 500
+    implicitHeight: 420
+    color: "transparent"
+    exclusionMode: ExclusionMode.Ignore
 
-    IpcHandler{
+    property var apps: DesktopEntries.applications.values
+        .filter(app => app.name.toLowerCase().includes(search.text.toLowerCase()))
+        .sort((a, b) => a.name.localeCompare(b.name))
+
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+
+    function launch(app) {
+        if (app.runInTerminal) {
+            Quickshell.execDetached({
+                command: ["kitty", "-e", ...app.command],
+                workingDirectory: app.workingDirectory
+            })
+        } 
+        else {
+            app.execute()
+        }
+        launcher.visible = false
+    }
+
+    onVisibleChanged: {
+        if (visible) {
+            search.text = ""
+            list.currentIndex = 0
+            search.forceActiveFocus()
+        }
+    }
+
+    IpcHandler {
         target: "apps"
-        function toggle(): void{
-            visibility = !visibility
-        }
-        function startApps(): void{
-            setList.running = true
-        }
-        function left(): void{
-            if((selected -1) < 0){
-                selected = list.length() -1
-            }
-            else{
-                selected = selected - 1
-            }    
-        }
-
-        function right(): void{
-            if((selected + 1) > list.length -1){
-                selected = 0
-            }
-            else{
-                selected = selected + 1
-            }
-        }
-        function down(): void{
-            if((selected + 3) > list.length -1){
-                selected = 2
-            }
-            else{
-                selected = selected + 3
-            }
-        }
-        function up(): void{
-            if((selected -3) < 0){
-                selected = list.length -3
-            }
-            else{
-                selected = selected - 3
-            }
-        }
-        function select(): void{
-            selectName = list[selected]
-            findAppExe.running = true
+        function toggle(): void {
+            launcher.visible = !launcher.visible
         }
     }
 
-function check(index): bool {
-    // Determine the start index of the current page (e.g., 0, 15, 30...)
-    var pageStart = Math.floor(selected / 15) * 15;
-    
-    // Check if the item index belongs to this 15-item block
-    return (index >= pageStart && index < (pageStart + 15));
-}
+    Rectangle {
+        anchors.fill: parent
+        radius: 16
+        color: "#15161e"
+        border.color: "#2a2b36"
 
-    
-    Process{
-        id: setList
-        running: false
-        command: ["/bin/bash", "-c", "appSearch && cat ~/.config/quickshell/MenuStation/Data/appStuff/appNames.txt"]
-        stdout: StdioCollector{
-            onStreamFinished: {
-                root.list = this.text.trim().split("\n")
-                setList.running = false
+        TextField {
+            id: search
+            anchors {
+                top: parent.top
+                left: parent.left
+                right: parent.right
+                margins: 12
+            }
+            placeholderText: "Search apps..."
+            color: "#e8e8ee"
+            font.pixelSize: 16
+            background: Rectangle {
+                radius: 10
+                color: "#1f2029"
+            }
+
+            onTextChanged: list.currentIndex = 0
+            Keys.onDownPressed: list.incrementCurrentIndex()
+            Keys.onUpPressed: list.decrementCurrentIndex()
+            Keys.onEscapePressed: launcher.visible = false
+            onAccepted: {
+                if (launcher.apps.length > 0 && list.currentIndex >= 0) {
+                    launcher.launch(launcher.apps[list.currentIndex])
+                }
             }
         }
-    }
 
-    Process{
-        id: findAppExe
-        running: false
-        command: ["/bin/bash", "-c", "appLaunch " + selectName]
-        stdout: StdioCollector{
-            onStreamFinished: {
-                console.log(this.text)
-                root.exe = this.text
-                runApp.running = true
-                findAppExe.running = false
+        ListView {
+            id: list
+            anchors {
+                top: search.bottom
+                left: parent.left
+                right: parent.right
+                bottom: parent.bottom
+                margins: 12
             }
-        }
-    }
-    Process{
-        id: runApp
-        running: false
-        command: ["/bin/bash", "-c", root.exe + " & disown"]
-        stdout: StdioCollector{
-            onStreamFinished: {
-                runApp.running = false
-            }
-        }
-    }
-    
-    PanelWindow{
-        visible: visibility
-        color: "transparent"
-        implicitWidth: 640
-        implicitHeight: 565
+            clip: true
+            model: launcher.apps
 
-        Rectangle {
-            anchors.fill: parent
-            color: Config.appLauncher.backGround
-            radius: 12
+            delegate: Rectangle {
+                required property var modelData
+                required property int index
 
-            GridLayout{
-                id: grid
-                columns: 3 // Maximum number of columns
-                rows: 5    // Managed automatically or defined
-                rowSpacing: 10
-                columnSpacing: 10
-                uniformCellHeights: true 
-                uniformCellWidths:true
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.verticalCenter: parent.verticalCenter
+                width: list.width
+                height: 44
+                radius: 10
+                color: ListView.isCurrentItem ? "#2a2b36" : "transparent"
 
-                Repeater{
-                    model: root.list
+                Row {
+                    anchors.left: parent.left
+                    anchors.leftMargin: 10
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 12
 
-                    Rectangle{
-                        visible: root.check(index)
-                        implicitWidth:200
-                        implicitHeight:100
-                        color:index === selected ?Config.appLauncher.highlight : Config.appLauncher.grid
-                        radius:12
-                        Text{
-                            anchors.centerIn: parent
-                            text: modelData
-                            color:Config.appLauncher.text
-                        }
+                    IconImage {
+                        implicitSize: 28
+                        source: Quickshell.iconPath(modelData.icon, "application-x-executable")
                     }
+
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: modelData.name
+                        color: "#e8e8ee"
+                        font.pixelSize: 15
+                    }
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onEntered: list.currentIndex = index
+                    onClicked: launcher.launch(modelData)
                 }
             }
         }
     }
 }
+

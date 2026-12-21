@@ -1,0 +1,5 @@
+#!/bin/bash
+
+rm -f ~/.config/quickshell/MenuStation/Data/appStuff/appNames.txt
+
+find /usr/share/applications -maxdepth 1 -type f -name "*.desktop" | xargs grep -L "Hidden=true" | xargs grep -L "NoDisplay=true" | xargs grep -l "Exec=" | xargs grep -l "Type=Application" | xargs grep -l "Icon" | xargs grep -L "Name=Rofi" | xargs grep -L "Terminal=true" | awk '{gsub(".desktop", ""); print}' | awk '{gsub("/usr/share/applications/",""); print}' >>/home/blip/.config/quickshell/MenuStation/Data/appStuff/appNames.txt
