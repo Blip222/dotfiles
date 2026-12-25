@@ -3,13 +3,16 @@ import Quickshell
 
 
     Rectangle {
+        id: widgetItem
+        
         required property int rectangleWidth
         required property int rectangleHeight
         required property int startingX
         required property int startingY
+        property bool hasFocus: false
+        
 
-        id: widgetItem
-                    
+
         // Initial screen position
         x: startingX
         y: startingY

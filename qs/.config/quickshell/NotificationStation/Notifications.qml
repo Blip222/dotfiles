@@ -26,7 +26,7 @@ Scope {
         onNotification: n => {
             // Ensure urgent notifications stay alive long enough to be recorded
             if (n.urgency === NotificationUrgency.Critical)
-                n.timeout = 5000
+                n.timeout = 5000;
 
             history.insert(0, {
                 summary: n.summary,
@@ -34,17 +34,23 @@ Scope {
                 appName: n.appName,
                 urgency: n.urgency,
                 time: Qt.formatDateTime(new Date(), "HH:mm")
-            })
+            });
 
-            n.tracked = true
+            n.tracked = true;
         }
     }
 
     IpcHandler {
         target: "notifications"
-        function toggle(): void { root.centerOpen = !root.centerOpen }
-        function show(): void { root.centerOpen = true }
-        function hide(): void { root.centerOpen = false }
+        function toggle(): void {
+            root.centerOpen = !root.centerOpen;
+        }
+        function show(): void {
+            root.centerOpen = true;
+        }
+        function hide(): void {
+            root.centerOpen = false;
+        }
     }
 
     // Floating live notifications
@@ -85,9 +91,7 @@ Scope {
                     radius: 8
                     color: Config.colors.bg
                     border.width: 2
-                    border.color: modelData.urgency === NotificationUrgency.Critical
-                                   ? Config.colors.red
-                                   : Config.colors.purple
+                    border.color: modelData.urgency === NotificationUrgency.Critical ? Config.colors.red : Config.colors.purple
 
                     RowLayout {
                         anchors.fill: parent
@@ -100,11 +104,7 @@ Scope {
                             Layout.alignment: Qt.AlignTop
                             fillMode: Image.PreserveAspectFit
 
-                            source: card.modelData.image && card.modelData.image !== ""
-                                    ? card.modelData.image
-                                    : (card.modelData.appIcon && card.modelData.appIcon !== ""
-                                       ? card.modelData.appIcon
-                                       : "")
+                            source: card.modelData.image && card.modelData.image !== "" ? card.modelData.image : (card.modelData.appIcon && card.modelData.appIcon !== "" ? card.modelData.appIcon : "")
                             visible: source.toString() !== ""
                         }
 

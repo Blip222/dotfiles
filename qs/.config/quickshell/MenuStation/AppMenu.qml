@@ -14,10 +14,7 @@ PanelWindow {
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
 
-    property var apps: DesktopEntries.applications.values
-        .filter(app => app.name.toLowerCase().includes(search.text.toLowerCase()))
-        .sort((a, b) => a.name.localeCompare(b.name))
-
+    property var apps: DesktopEntries.applications.values.filter(app => app.name.toLowerCase().includes(search.text.toLowerCase())).sort((a, b) => a.name.localeCompare(b.name))
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 
@@ -26,26 +23,25 @@ PanelWindow {
             Quickshell.execDetached({
                 command: ["kitty", "-e", ...app.command],
                 workingDirectory: app.workingDirectory
-            })
-        } 
-        else {
-            app.execute()
+            });
+        } else {
+            app.execute();
         }
-        launcher.visible = false
+        launcher.visible = false;
     }
 
     onVisibleChanged: {
         if (visible) {
-            search.text = ""
-            list.currentIndex = 0
-            search.forceActiveFocus()
+            search.text = "";
+            list.currentIndex = 0;
+            search.forceActiveFocus();
         }
     }
 
     IpcHandler {
         target: "apps"
         function toggle(): void {
-            launcher.visible = !launcher.visible
+            launcher.visible = !launcher.visible;
         }
     }
 
@@ -77,7 +73,7 @@ PanelWindow {
             Keys.onEscapePressed: launcher.visible = false
             onAccepted: {
                 if (launcher.apps.length > 0 && list.currentIndex >= 0) {
-                    launcher.launch(launcher.apps[list.currentIndex])
+                    launcher.launch(launcher.apps[list.currentIndex]);
                 }
             }
         }
@@ -132,4 +128,3 @@ PanelWindow {
         }
     }
 }
-
